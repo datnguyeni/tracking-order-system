@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.java.Log;
+import lombok.extern.log4j.Log4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.order_tracking.dto.request.ConfirmOrderRequest;
@@ -38,6 +40,7 @@ import vn.order_tracking.service.Intf.OrdersService;
 
 @Service
 @RequiredArgsConstructor
+@Log
 public class OrderServiceImpl implements OrdersService {
     private static final BigDecimal ZERO = BigDecimal.ZERO;
     private final CartRepository cartRepository;
@@ -59,15 +62,26 @@ public class OrderServiceImpl implements OrdersService {
     @Transactional
     public OrderConfirmationResponse confirm(String email, ConfirmOrderRequest request) {
         Carts cart = getActiveCart(email);
-        List<CartItems> items = cart.getCartItems().stream().filter(item -> !item.isDeleted()).toList();
+        List<CartItems> items = cart.getCartItems()
+                .stream()
+                .filter(item -> !item.isDeleted())
+                .toList();
         if (items.isEmpty()) throw new AppException(ErrorCode.INVALID_REQUEST, "Cart is empty");
 
-        List<User> sellers = items.stream().map(item -> item.getProductVariant().getProduct().getSeller()).distinct().toList();
-        if (sellers.size() != 1) throw new AppException(ErrorCode.INVALID_REQUEST, "Cart items must belong to one seller");
+        List<User> sellers = items.stream()
+                .map(item -> item.getProductVariant().getProduct().getSeller())
+                .distinct()
+                .toList();
+        if (sellers.size() != 1) {
+            throw new AppException(ErrorCode.INVALID_REQUEST, "Cart items must belong to one seller");
+        }
 
         List<CartItemResponse> responseItems = items.stream().map(cartMapper::toItemResponse).toList();
+
         Discounts discount = findDiscount(request.getDiscountCode());
+
         CartPricingResultResponse pricing = cartPricingService.calculate(responseItems, discount);
+
         User buyer = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         Instant now = Instant.now();
@@ -80,7 +94,12 @@ public class OrderServiceImpl implements OrdersService {
         order.setPaymentStatus(OrderPaymentStatus.UNPAID);
         order.setSubtotal(pricing.getSubtotal());
         order.setDiscountTotal(pricing.getDiscountTotal());
-        order.setShippingFee(ZERO);
+        // Pricing already includes shipping; store its amount separately to satisfy
+        // grand_total = subtotal - discount_total + shipping_fee.
+        BigDecimal shippingFee = pricing.getTotal()
+                .subtract(pricing.getSubtotal())
+                .add(pricing.getDiscountTotal());
+        order.setShippingFee(shippingFee);
         order.setGrandTotal(pricing.getTotal());
         order.setPlacedAt(now);
         order.setRecipientName(request.getRecipientName());
@@ -104,9 +123,17 @@ public class OrderServiceImpl implements OrdersService {
             orderItem.setQuantity(cartItem.getQuantity());
             orderItem.setUnitPrice(variant.getPrice());
             orderItem.setWeightGrams(variant.getWeightGrams());
+
             order.getOrderItems().add(orderItem);
         }
+
         if (discount != null && pricing.getDiscountTotal().compareTo(ZERO) > 0) {
+            // tru discount di 1
+            if (discount.getUsageLimit() != null && discount.getUsageLimit() > 0) {
+                discount.setUsageLimit(discount.getUsageLimit() - 1);
+                discountRepository.save(discount);
+            }
+
             OrderDiscounts orderDiscount = new OrderDiscounts();
             orderDiscount.setOrder(order);
             orderDiscount.setDiscount(discount);
@@ -117,12 +144,15 @@ public class OrderServiceImpl implements OrdersService {
             order.getOrderDiscounts().add(orderDiscount);
         }
 
+
         Orders saved = ordersRepository.save(order);
         cart.setStatus(CartStatus.CHECKED_OUT);
         cartRepository.save(cart);
         return new OrderConfirmationResponse(saved.getId(), saved.getOrderNumber(), saved.getSubtotal(),
                 saved.getDiscountTotal(), saved.getShippingFee(), saved.getGrandTotal());
     }
+
+
 
     private Carts getActiveCart(String email) {
         return cartRepository.findByUser_EmailAndStatusAndDeletedFalse(email, CartStatus.ACTIVE)

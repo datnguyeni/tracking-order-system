@@ -8,7 +8,7 @@ import org.springframework.security.core.userdetails.User;
 public class AppUserDetails extends User {
 
     private final UUID userId;
-
+    // lay id cho audit
     public AppUserDetails(
             UUID userId,
             String email,

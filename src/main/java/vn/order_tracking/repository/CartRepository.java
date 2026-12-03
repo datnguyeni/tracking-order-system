@@ -13,5 +13,6 @@ public interface CartRepository extends JpaRepository<Carts, UUID> {
             "cartItems.productVariant",
             "cartItems.productVariant.product"
     })
+
     Optional<Carts> findByUser_EmailAndStatusAndDeletedFalse(String email, CartStatus status);
 }
