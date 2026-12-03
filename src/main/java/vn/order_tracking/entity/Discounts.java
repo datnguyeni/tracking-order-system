@@ -44,7 +44,7 @@ public class Discounts extends BaseEntity {
     private BigDecimal maxDiscountAmount;
 
     @Column(name = "min_order_amount", precision = 19, scale = 2, nullable = false)
-    private BigDecimal minOrderAmount = BigDecimal.ZERO;
+    private BigDecimal minOrderAmount = BigDecimal.ZERO; // gia tri don hang toi thieu
 
     @JdbcTypeCode(SqlTypes.TIMESTAMP)
     @Column(name = "starts_at", nullable = false)
@@ -62,4 +62,5 @@ public class Discounts extends BaseEntity {
 
     @Column(name = "is_active", nullable = false)
     private boolean isActive = true;
+
 }

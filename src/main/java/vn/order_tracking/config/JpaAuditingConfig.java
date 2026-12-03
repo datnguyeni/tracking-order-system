@@ -7,18 +7,11 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import vn.order_tracking.repository.UserRepository;
 import java.util.Optional;
 
 @Configuration
 @EnableJpaAuditing(auditorAwareRef = "auditorProvider")
 public class JpaAuditingConfig {
-    private final UserRepository userRepository;
-
-    public JpaAuditingConfig(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
-
     @Bean
     public AuditorAware<String> auditorProvider() {
         return () -> {
@@ -30,8 +23,10 @@ public class JpaAuditingConfig {
                     || authentication instanceof AnonymousAuthenticationToken) {
                 return Optional.empty();
             }
-            return userRepository.findByEmail(authentication.getName())
-                    .map(user -> user.getId().toString());
+            if (authentication.getPrincipal() instanceof AppUserDetails userDetails) {
+                return Optional.of(userDetails.getUserId().toString());
+            }
+            return Optional.empty();
         };
     }
 }

@@ -6,14 +6,17 @@ import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import vn.order_tracking.dto.response.CartItemResponse;
+import vn.order_tracking.dto.response.CartPricingResultResponse;
 import vn.order_tracking.entity.Discounts;
 import vn.order_tracking.entity.enums.DiscountType;
 import vn.order_tracking.exception.AppException;
 import vn.order_tracking.exception.ErrorCode;
+import vn.order_tracking.service.Intf.CartPricingService;
 
 @Service
-public class CartPricingService {
-    public CartPricingResult calculate(List<CartItemResponse> items, Discounts selectedDiscount) {
+public class CartPricingServiceImpl implements CartPricingService {
+    @Override
+    public CartPricingResultResponse calculate(List<CartItemResponse> items, Discounts selectedDiscount) {
         BigDecimal subtotal = items.stream()
                 .map(CartItemResponse::getSubtotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -23,8 +26,9 @@ public class CartPricingService {
                 : calculateDiscount(subtotal, selectedDiscount);
         BigDecimal total = subtotal.subtract(discountTotal).max(BigDecimal.ZERO);
 
-        return new CartPricingResult(subtotal, discountTotal, total);
+        return new CartPricingResultResponse(subtotal, discountTotal, total);
     }
+
 
     private BigDecimal calculateDiscount(BigDecimal subtotal, Discounts discount) {
         Instant now = Instant.now();

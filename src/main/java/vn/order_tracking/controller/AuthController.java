@@ -10,14 +10,14 @@ import vn.order_tracking.dto.request.CreateUserRequest;
 import vn.order_tracking.dto.request.LoginRequest;
 import vn.order_tracking.dto.response.BaseResponse;
 import vn.order_tracking.dto.response.UserResponse;
-import vn.order_tracking.service.AuthServiceImpl;
+import vn.order_tracking.service.Intf.AuthService;
 import vn.order_tracking.service.Intf.UsersService;
 
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
-    private final AuthServiceImpl authService;
+    private final AuthService authService;
     private final UsersService usersService;
 
 

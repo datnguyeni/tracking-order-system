@@ -15,6 +15,8 @@ public enum ErrorCode {
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "User not found"),
     USER_ALREADY_EXISTS(HttpStatus.CONFLICT, "User already exists"),
     INVALID_DISCOUNT(HttpStatus.BAD_REQUEST, "Discount is invalid or not applicable"),
+    DISCOUNT_NOT_FOUND(HttpStatus.NOT_FOUND, "Discount not found"),
+    DISCOUNT_CODE_EXISTS(HttpStatus.CONFLICT, "Discount code already exists"),
     PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "Product not found"),
     PRODUCT_IMAGE_NOT_FOUND(HttpStatus.NOT_FOUND, "Product image not found"),
     PRODUCT_VARIANT_SKU_EXISTS(HttpStatus.CONFLICT, "Product variant SKU already exists"),

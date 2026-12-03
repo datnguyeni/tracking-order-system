@@ -10,12 +10,13 @@ import org.springframework.web.multipart.MultipartFile;
 import vn.order_tracking.dto.response.CloudinaryUploadResponse;
 import vn.order_tracking.exception.AppException;
 import vn.order_tracking.exception.ErrorCode;
+import vn.order_tracking.service.Intf.CloudinaryStorageService;
 
 @Service
-public class CloudinaryStorageService {
+public class CloudinaryStorageServiceImpl implements CloudinaryStorageService {
     private final Cloudinary cloudinary;
 
-    public CloudinaryStorageService(
+    public CloudinaryStorageServiceImpl(
             @Value("${cloudinary.cloud-name:}") String cloudName,
             @Value("${cloudinary.api-key:}") String apiKey,
             @Value("${cloudinary.api-secret:}") String apiSecret) {
@@ -28,6 +29,7 @@ public class CloudinaryStorageService {
                         "secure", true));
     }
 
+    @Override
     public CloudinaryUploadResponse upload(MultipartFile file) {
         if (cloudinary == null) {
             throw new AppException(ErrorCode.CLOUDINARY_NOT_CONFIGURED);
@@ -51,6 +53,7 @@ public class CloudinaryStorageService {
         }
     }
 
+    @Override
     public void delete(String publicId) {
         if (publicId == null || publicId.isBlank()) {
             return;

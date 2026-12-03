@@ -83,4 +83,5 @@ public class Notifications extends BaseEntity {
             nextRetryAt = Instant.now();
         }
     }
+
 }

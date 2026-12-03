@@ -28,6 +28,7 @@ import vn.order_tracking.repository.ProductRepository;
 import vn.order_tracking.repository.ProductVariantRepository;
 import vn.order_tracking.repository.InventoryRepository;
 import vn.order_tracking.repository.UserRepository;
+import vn.order_tracking.service.Intf.CloudinaryStorageService;
 import vn.order_tracking.service.Intf.ProductsService;
 
 @Service
@@ -90,6 +91,7 @@ public class ProductServiceImpl implements ProductsService {
         variant.setWeightGrams(request.getWeightGrams());
         variant.setActive(request.isActive());
         variant = productVariantRepository.save(variant);
+        UUID variantId = variant.getId();
 
         Inventories inventory = new Inventories();
         inventory.setProductVariant(variant);
@@ -134,7 +136,7 @@ public class ProductServiceImpl implements ProductsService {
         response.setAvailableQuantity(inventory.getQuantityOnHand());
         response.setImages(product.getProductImages().stream()
                 .filter(image -> !image.isDeleted() && image.getProductVariant() != null
-                        && image.getProductVariant().getId().equals(variant.getId()))
+                        && image.getProductVariant().getId().equals(variantId))
                 .sorted(Comparator.comparing(ProductImages::getSortOrder))
                 .map(productMapper::toImageResponse).toList());
         return response;
