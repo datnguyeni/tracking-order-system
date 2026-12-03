@@ -15,18 +15,30 @@ import vn.order_tracking.service.Intf.CartPricingService;
 
 @Service
 public class CartPricingServiceImpl implements CartPricingService {
+
     @Override
     public CartPricingResultResponse calculate(List<CartItemResponse> items, Discounts selectedDiscount) {
-        BigDecimal subtotal = items.stream()
-                .map(CartItemResponse::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal discountTotal = selectedDiscount == null
-                ? BigDecimal.ZERO
-                : calculateDiscount(subtotal, selectedDiscount);
-        BigDecimal total = subtotal.subtract(discountTotal).max(BigDecimal.ZERO);
+            BigDecimal shippingFee = BigDecimal.valueOf(30000);
 
-        return new CartPricingResultResponse(subtotal, discountTotal, total);
+            BigDecimal subtotal = items.stream()
+                    .map(CartItemResponse::getSubtotal)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            BigDecimal discountTotal = selectedDiscount == null
+                    ? BigDecimal.ZERO
+                    : calculateDiscount(subtotal, selectedDiscount);
+
+            BigDecimal total = subtotal
+                    .subtract(discountTotal)
+                    .max(BigDecimal.ZERO)
+                    .add(shippingFee);
+
+            return new CartPricingResultResponse(
+                    subtotal,
+                    discountTotal,
+                    total
+            );
     }
 
 
