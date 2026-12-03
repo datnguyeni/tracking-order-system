@@ -32,4 +32,5 @@ public class InvalidatedTokens extends BaseEntity {
     @JdbcTypeCode(SqlTypes.TIMESTAMP)
     @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
+
 }

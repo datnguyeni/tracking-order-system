@@ -1,4 +1,4 @@
-package vn.order_tracking.service;
+package vn.order_tracking.service.Intf;
 
 import java.util.List;
 import vn.order_tracking.dto.request.CreateUserRequest;
@@ -9,4 +9,6 @@ public interface UsersService {
     UserResponse createUser(CreateUserRequest request);
 
     List<UserResponse> getAllUsers();
+
+    UserResponse getUserByEmail(String email);
 }

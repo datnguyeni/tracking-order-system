@@ -31,6 +31,9 @@ public class ProductImages extends BaseEntity {
     @Column(name = "image_url", length = 2048, nullable = false)
     private String imageUrl;
 
+    @Column(name = "cloudinary_public_id", length = 255)
+    private String cloudinaryPublicId;
+
     @Column(name = "alt_text", length = 255)
     private String altText;
 
